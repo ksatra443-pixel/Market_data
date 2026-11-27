@@ -546,17 +546,22 @@ def add_standard_sender_name(df):
     # The Excel RM_Name is the canonical frontend name for a matched Sender_ID.
     df["RM"] = ""
     if "Sender_ID" in df.columns:
-        df["RM"] = df["Sender_ID"].map(raw_map).fillna("")
+        df["RM"] = df["Sender_ID"].map(raw_map).astype("object").fillna("")
     if "Sender_ID_Normalized" in df.columns:
         missing_mask = df["RM"].astype(str).str.strip() == ""
         df.loc[missing_mask, "RM"] = (
-            df.loc[missing_mask, "Sender_ID_Normalized"].map(normalized_map).fillna("")
+            df.loc[missing_mask, "Sender_ID_Normalized"]
+            .map(normalized_map)
+            .astype("object")
+            .fillna("")
         )
 
     # If Sender_ID is not mapped, use the raw Sender_Name value from the sheet
     if "Sender_Name" in df.columns:
         missing_mask = df["RM"].astype(str).str.strip() == ""
-        df.loc[missing_mask, "RM"] = df.loc[missing_mask, "Sender_Name"].fillna("")
+        df.loc[missing_mask, "RM"] = (
+            df.loc[missing_mask, "Sender_Name"].astype("object").fillna("")
+        )
 
     # Remove internal helper column before display
     if "Sender_ID_Normalized" in df.columns:
@@ -1097,7 +1102,7 @@ def main():
                     zeroline=False,
                 )
 
-                st.plotly_chart(fig_branch, use_container_width=True)
+                st.plotly_chart(fig_branch, width="stretch")
 
                 with st.expander("📋 Branch Summary Table"):
                     st.table(branch_summary)
@@ -1154,7 +1159,7 @@ def main():
                 )
                 fig_kpi.update_xaxes(range=[0, 100], showgrid=True, gridcolor="rgba(22, 101, 52, 0.08)")
                 fig_kpi.update_yaxes(showgrid=False)
-                st.plotly_chart(fig_kpi, use_container_width=True)
+                st.plotly_chart(fig_kpi, width="stretch")
                 st.caption("Quick visual only: branches ranked by information quality score.")
             else:
                 st.info("No branch KPI data available yet.")
@@ -1401,7 +1406,7 @@ def main():
                         data=csv,
                         file_name="filtered_customer_portfolio.csv",
                         mime="text/csv; charset=utf-8",
-                        use_container_width=True,
+                        width="stretch",
                     )
 
                 with c2:
@@ -1411,7 +1416,7 @@ def main():
                         data=excel_filtered,
                         file_name="filtered_customer_portfolio.xlsx",
                         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                        use_container_width=True,
+                        width="stretch",
                     )
 
                 with c3:
@@ -1421,7 +1426,7 @@ def main():
                         data=csv_full,
                         file_name="full_customer_portfolio.csv",
                         mime="text/csv; charset=utf-8",
-                        use_container_width=True,
+                        width="stretch",
                     )
 
                 with c4:
@@ -1431,12 +1436,12 @@ def main():
                         data=excel_full,
                         file_name="full_customer_portfolio.xlsx",
                         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                        use_container_width=True,
+                        width="stretch",
                     )
 
                 refresh_col = st.columns(1)[0]
                 with refresh_col:
-                    if st.button("🔄 Refresh Data", use_container_width=True):
+                    if st.button("🔄 Refresh Data", width="stretch"):
                         st.rerun()
 
                 st.markdown("### 💡 Quick Insights")
