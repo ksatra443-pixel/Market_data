@@ -198,11 +198,15 @@ def shorten_branch_name(branch_name):
     - Sales Photo Report NRM -> NRM
     - Sales Photo Report 271M -> 271M
     - Sales Photo Report 598M -> 598M
+    - DIB Market Improvement -> DIB
     """
     if pd.isna(branch_name):
         return "Unknown"
 
     name = str(branch_name).strip()
+
+    if name.casefold().endswith("dib market improvement"):
+        return "DIB"
 
     if name.endswith("BB_II"):
         return "BB_II"
